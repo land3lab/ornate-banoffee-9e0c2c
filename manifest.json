@@ -1,0 +1,17 @@
+{
+  "name": "토지거래허가구역 지도 2026",
+  "short_name": "허가구역지도",
+  "description": "국토교통부공고 제2026-1079호 토지거래허가구역 지정 법정동 250개를 지도에서 확인합니다.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F6F2",
+  "theme_color": "#24354F",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>수도권 토지거래허가구역 현황 지도 — 2026.8.21 기준</title>
+<meta name="description" content="수도권 토지거래허가구역을 아파트형·토지형·개발사업형으로 구분해 지도에 표시합니다. 국토교통부공고 제2026-1079호 포함.">
+<meta name="theme-color" content="#24354F">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="토허구역지도">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="랜드3연구소">
+<meta property="og:title" content="수도권 토지거래허가구역 현황 지도 (2026.8.21 기준)">
+<meta property="og:description" content="아파트형·토지형·개발사업형 5가지 유형으로 구분. 국토부공고 제2026-1079호 250개 법정동 포함.">
+<meta property="og:image" content="https://ornate-banoffee-9e0c2c.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ornate-banoffee-9e0c2c.netlify.app/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ornate-banoffee-9e0c2c.netlify.app/og.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F6F2; --ink:#22252B; --navy:#24354F; --seal:#C2372E;
+  --seal-deep:#93251E; --line:#DAD6CC; --muted:#6E6A61;
+  --serif:"Noto Serif KR",'AppleMyungjo',serif;
+  --sans:"Noto Sans KR",-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+
+header{border-bottom:3px double var(--navy);padding:9px 14px 7px;flex:none}
+.masthead{display:flex;align-items:center;gap:9px}
+.seal{width:38px;height:38px;border:2.5px solid var(--seal);color:var(--seal);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;
+  font-size:13px;line-height:1.05;text-align:center;flex:none;transform:rotate(-3deg)}
+.mast-t h1{font-family:var(--serif);font-weight:800;font-size:17px;color:var(--navy)}
+.mast-t .no{font-size:11px;color:var(--muted);margin-top:1px}
+.mast-t .no b{color:var(--seal)}
+
+.legend{flex:none;border-bottom:1px solid var(--line);padding:7px 0 8px;overflow-x:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.legend::-webkit-scrollbar{display:none}
+.legend-row{display:flex;gap:6px;padding:0 14px;width:max-content}
+.lg{flex:none;border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 9px;
+  cursor:pointer;text-align:left;font-family:var(--sans);opacity:.42}
+.lg.on{opacity:1;border-color:var(--ink)}
+.lg .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lg .t{font-size:11.5px;font-weight:700;color:var(--ink)}
+.lg .p{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:-.2px}
+.lg:focus-visible{outline:2px solid var(--seal);outline-offset:1px}
+
+.chips{flex:none;display:flex;gap:6px;overflow-x:auto;padding:7px 14px;
+  border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;
+  font-size:11.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+#map{flex:1;background:#D9E4E8}
+.leaflet-container{font-family:var(--sans)}
+.pop .leaflet-popup-content-wrapper{border-radius:5px;border:1px solid var(--line)}
+.pop .leaflet-popup-content{margin:11px 13px;min-width:170px}
+.pop-tag{display:inline-block;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 6px}
+.pop-name{font-family:var(--serif);font-weight:800;font-size:16px;margin-top:6px}
+.pop-row{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.pop-row b{color:var(--ink)}
+.pop-warn{font-size:10.5px;color:var(--seal-deep);margin-top:7px;padding-top:6px;
+  border-top:1px solid var(--line);line-height:1.5}
+.sgg-label{background:none;border:0;font-size:10px;color:#8A857A;
+  text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+
+.sheet{flex:none;background:#fff;border-top:2px solid var(--navy)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer}
+.sheet-head .t{font-size:12px;font-weight:700;color:var(--navy)}
+.sheet-head .sum{font-size:11px;color:var(--muted)}
+.arrow{font-size:10px;color:var(--muted);transition:transform .18s}
+.sheet.open .arrow{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.arrow{transition:none}}
+.sheet-body{display:none;max-height:44vh;overflow-y:auto;padding:2px 14px 16px;border-top:1px solid var(--line)}
+.sheet.open .sheet-body{display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:9px}
+.tbl caption{font-family:var(--serif);font-weight:800;font-size:12.5px;text-align:left;
+  color:var(--navy);padding:9px 0 5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+.tbl th{background:var(--paper);font-weight:700;color:var(--navy)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:11px}
+.note b{color:var(--seal-deep)}
+</style>
+</head>
+<body>
+<header>
+  <div class="masthead">
+    <div class="seal">許可<br>區域</div>
+    <div class="mast-t">
+      <h1>수도권 토지거래허가구역 현황</h1>
+      <div class="no">2026년 8월 21일 기준 · <b>유형별 구분 표시</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="legend"><div class="legend-row" id="legend"></div></div>
+<div class="chips" id="chips"></div>
+<div id="map" role="application" aria-label="토지거래허가구역 지도"></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-head" id="sheetHead" role="button" tabindex="0" aria-expanded="false">
+    <span class="t">유형 비교 · 허가면적 기준 · 확인 절차</span>
+    <span class="sum">펼쳐보기 <span class="arrow">▲</span></span>
+  </div>
+  <div class="sheet-body">
+    <table class="tbl">
+      <caption>유형별 비교</caption>
+      <tr><th>유형</th><th>허가 대상</th><th>기간</th></tr>
+      <tr><td>① 아파트형<br>2025 지정</td><td>아파트 + 동일단지 내 1개동 이상 포함 연립·다세대</td><td>2025.10.20<br>~2026.12.31</td></tr>
+      <tr><td>② 아파트형<br>2026.7 신규</td><td>아파트만<br>(주거지역 6㎡ 초과)</td><td>2026.7.5<br>~2027.12.31</td></tr>
+      <tr><td>③ 개발사업형</td><td>토지<br>(반도체 국가산단)</td><td>2026.3.20<br>~2028.3.19</td></tr>
+      <tr><td>④ 토지형 한시<br>공고 2026-1079</td><td>토지<br>(개발제한구역 편입토지 등)</td><td>2026.8.18<br>~2026.12.31</td></tr>
+      <tr><td>⑤ 토지형 5년</td><td>토지<br>(신규 공공주택지구 주변)</td><td>2026.8.18<br>~2031.8.17</td></tr>
+    </table>
+
+    <table class="tbl">
+      <caption>토지형(③④⑤) 허가대상 면적</caption>
+      <tr><th colspan="2">용도지역</th><th>면적</th></tr>
+      <tr><th rowspan="5">도시지역</th><td>주거지역</td><td class="num">60㎡ 초과</td></tr>
+      <tr><td>상업지역</td><td class="num">150㎡ 초과</td></tr>
+      <tr><td>공업지역</td><td class="num">150㎡ 초과</td></tr>
+      <tr><td>녹지지역</td><td class="num">200㎡ 초과</td></tr>
+      <tr><td>용도지역 미지정</td><td class="num">60㎡ 초과</td></tr>
+      <tr><th rowspan="3">도시지역 외</th><td>농지</td><td class="num">500㎡ 초과</td></tr>
+      <tr><td>임야</td><td class="num">1,000㎡ 초과</td></tr>
+      <tr><td>그 밖의 토지</td><td class="num">250㎡ 초과</td></tr>
+    </table>
+
+    <p class="note">
+      <b>표시 범위 주의.</b> ④ 공고 제2026-1079호는 법정동 전체가 아니라 그 안의 개발제한구역 편입토지 등이 대상입니다. 지도는 해당 법정동 전체를 칠하므로 실제 지정 범위보다 넓게 보입니다. 30개 시군구 공고면적 합계 503.82㎢는 표시된 법정동 총면적의 약 50% 수준이고, 마포구 상암동은 1%대에 불과합니다. 구역을 탭하면 시군구별 비율이 표시됩니다.<br><br>
+      <b>중첩 확인.</b> 서울 19개 자치구와 광명·과천·하남·성남·안양·구리는 아파트형과 토지형이 겹칩니다. 물건 유형에 따라 적용 공고가 다르므로 어느 공고가 적용되는지 먼저 특정해야 합니다.<br><br>
+      <b>해제 가능성.</b> ④는 추가 신규택지 발표 시 후보지와 무관한 지역을 즉시 해제할 방침이 밝혀져 있어, 12월 31일 이전에도 범위가 바뀔 수 있습니다.<br><br>
+      <b>계약 전 검증 순서.</b> ① 토지이음(EUM) 토지이용계획확인 → ② 해당 공고 지형도면 확인 → ③ 관할 시·구청 부동산 부서 유선 확인.<br><br>
+      경계는 국가공간정보(V-World) 법정동 자료 기반이며 화면 표시용으로 단순화되어 있습니다. 필지 단위 판단의 근거로 사용할 수 없습니다.
+    </p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CATS = {
+  apt25:{label:'① 아파트형 2025', period:'~2026.12.31', color:'#3C6E8F',
+         target:'아파트 + 동일단지 내 연립·다세대 일부', fill:0.18, dash:'3,3'},
+  apt26:{label:'② 아파트형 2026.7', period:'~2027.12.31', color:'#2E7D6B',
+         target:'아파트만', fill:0.20, dash:'3,3'},
+  dev:  {label:'③ 개발사업형', period:'~2028.3.19', color:'#A8752B',
+         target:'토지 (반도체 국가산단)', fill:0.30, dash:null},
+  land: {label:'④ 토지형 1079호', period:'~2026.12.31', color:'#C2372E',
+         target:'토지 (개발제한구역 편입토지 등)', fill:0.38, dash:null},
+  land5:{label:'⑤ 토지형 5년', period:'~2031.8.17', color:'#7A2E1E',
+         target:'토지 (공공주택지구 주변)', fill:0.42, dash:null}
+};
+const ORDER = ['apt25','apt26','dev','land','land5'];
+
+async function main(){
+const [ZONES, LAYERS, BASE, RATIO] = await Promise.all([
+  fetch('zones.json').then(r=>r.json()),
+  fetch('layers.json').then(r=>r.json()),
+  fetch('base.json').then(r=>r.json()),
+  fetch('ratio.json').then(r=>r.json())
+]);
+
+const map = L.map('map', {zoomControl:false}).setView([37.5,127.0], 9);
+L.control.zoom({position:'bottomright'}).addTo(map);
+map.attributionControl.addAttribution('경계: V-World 법정동');
+
+const baseLayer = L.geoJSON(BASE, {
+  style:()=>({color:'#BFB9AC',weight:0.7,fillColor:'#F1EFE7',fillOpacity:1}), interactive:false
+}).addTo(map);
+const labels=[];
+BASE.features.forEach(f=>{const p=f.properties;
+  if(p.cx&&p.cy) labels.push(L.marker([p.cy,p.cx],{interactive:false,
+    icon:L.divIcon({className:'sgg-label',html:p.sgg,iconSize:null})}));});
+function syncLabels(){
+  const show = map.getZoom()>=10 && map.hasLayer(baseLayer);
+  labels.forEach(m=>{ if(show&&!map.hasLayer(m)) m.addTo(map);
+                      if(!show&&map.hasLayer(m)) map.removeLayer(m); });
+}
+map.on('zoomend', syncLabels);
+const probe=new Image();
+probe.onload=()=>{
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {maxZoom:18,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+  map.removeLayer(baseLayer);
+  labels.forEach(m=>map.hasLayer(m)&&map.removeLayer(m));
+};
+probe.src='https://a.basemaps.cartocdn.com/light_all/10/873/396.png';
+
+function popup(cat,name,sub,extra){
+  const c=CATS[cat];
+  return `<span class="pop-tag" style="background:${c.color}">${c.label}</span>`+
+         `<div class="pop-name">${name}</div>`+
+         (sub?`<div class="pop-row">${sub}</div>`:'')+
+         `<div class="pop-row">대상 <b>${c.target}</b><br>기간 <b>${c.period}</b></div>`+
+         (extra||'');
+}
+function styleFor(cat){
+  const c=CATS[cat];
+  return {color:c.color, weight:cat.indexOf('apt')===0?1:1.1,
+          fillColor:c.color, fillOpacity:c.fill, dashArray:c.dash||null};
+}
+
+const groups={};
+ORDER.forEach(k=>groups[k]=L.layerGroup());
+
+LAYERS.features.forEach(f=>{
+  const p=f.properties, cat=p.cat;
+  if(!groups[cat]) return;
+  const ly=L.geoJSON(f,{style:()=>styleFor(cat)});
+  const nm=p.sgg+(cat==='dev'?' 남사읍·이동읍':'');
+  ly.bindPopup(popup(cat,nm,p.sido),{className:'pop',closeButton:false});
+  ly.addTo(groups[cat]);
+});
+
+ZONES.features.forEach(f=>{
+  const p=f.properties;
+  const ly=L.geoJSON(f,{style:()=>styleFor('land')});
+  const r=RATIO[p.g];
+  const warn=`<div class="pop-warn">${p.g} 공고 지정면적 <b>${p.a}㎢</b>`+
+             (r?` — 표시 법정동 면적의 약 <b>${r}%</b>`:'')+
+             `<br>법정동 전체가 아니라 개발제한구역 편입토지 등이 대상입니다.</div>`;
+  ly.bindPopup(popup('land',p.n,p.f,warn),{className:'pop',closeButton:false});
+  ly.addTo(groups.land);
+});
+
+const active=new Set(ORDER);
+ORDER.forEach(k=>groups[k].addTo(map));
+
+const legend=document.getElementById('legend');
+ORDER.forEach(k=>{
+  const c=CATS[k];
+  const b=document.createElement('button');
+  b.className='lg on'; b.setAttribute('aria-pressed','true');
+  b.innerHTML=`<div class="t"><span class="swatch" style="background:${c.color}"></span>${c.label}</div>`+
+              `<div class="p">${c.period}</div>`;
+  b.onclick=()=>{
+    if(active.has(k)){active.delete(k);map.removeLayer(groups[k]);
+      b.classList.remove('on');b.setAttribute('aria-pressed','false');}
+    else{active.add(k);groups[k].addTo(map);
+      b.classList.add('on');b.setAttribute('aria-pressed','true');}
+  };
+  legend.appendChild(b);
+});
+
+const JUMP=[
+  ['수도권 전체',null],
+  ['서울 강남권',[[37.44,126.98],[37.55,127.14]]],
+  ['서울 강북권',[[37.55,126.83],[37.71,127.10]]],
+  ['고양·김포',[[37.55,126.55],[37.78,126.95]]],
+  ['하남·구리',[[37.45,127.10],[37.63,127.28]]],
+  ['성남·과천·안양',[[37.35,126.90],[37.50,127.18]]],
+  ['수원·용인·화성',[[37.10,126.95],[37.35,127.30]]],
+  ['남양주·광주',[[37.35,127.15],[37.65,127.40]]],
+  ['인천 계양',[[37.51,126.68],[37.62,126.82]]]
+];
+const chips=document.getElementById('chips');
+const allB=L.latLngBounds([]);
+ORDER.forEach(k=>groups[k].eachLayer(l=>{ if(l.getBounds) allB.extend(l.getBounds()); }));
+JUMP.forEach(([nm,b],i)=>{
+  const el=document.createElement('button');
+  el.className='chip'+(i===0?' on':''); el.textContent=nm;
+  el.onclick=()=>{
+    chips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    el.classList.add('on');
+    map.fitBounds(b?L.latLngBounds(b):allB,{padding:[14,14]});
+  };
+  chips.appendChild(el);
+});
+map.fitBounds(allB,{padding:[14,14]});
+setTimeout(syncLabels,120);
+
+const sheet=document.getElementById('sheet'), head=document.getElementById('sheetHead');
+function toggleSheet(){
+  sheet.classList.toggle('open');
+  head.setAttribute('aria-expanded', sheet.classList.contains('open'));
+  setTimeout(()=>map.invalidateSize(),60);
+}
+head.onclick=toggleSheet;
+head.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleSheet();}};
+}
+main();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
